@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>東燦實業 - 衛浴空間丈量系統 V2</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* 優化手機端輸入體驗 */
+        input, select, textarea { font-size: 16px !important; } 
+        .form-section { @apply mb-6 bg-white p-5 rounded-xl shadow-sm border border-gray-200; }
+        .section-title { @apply text-lg font-bold mb-4 text-blue-800 border-b pb-2 flex items-center; }
+        .label-text { @apply block text-sm font-semibold text-gray-600 mb-1; }
+        .input-field { @apply w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none transition-colors bg-gray-50 focus:bg-white; }
+        .sub-label { @apply text-xs text-gray-400 mt-1; }
+    </style>
+</head>
+<body class="bg-gray-100 text-gray-900 font-sans p-3 pb-10">
+
+    <header class="max-w-2xl mx-auto mb-6 text-center py-4 bg-white rounded-xl shadow-sm">
+        <h1 class="text-2xl font-extrabold text-blue-900">DONG CAN</h1>
+        <p class="text-sm text-gray-500">衛浴空間規劃丈量紀錄 V2 (磁磚完成面)</p>
+    </header>
+
+    <main class="max-w-2xl mx-auto space-y-6">
+        <form id="surveyForm">
+            
+            <div class="form-section border-blue-200 shadow-md">
+                <h2 class="section-title text-blue-600">📷 現場照片紀錄</h2>
+                <p class="text-xs text-red-500 mb-4 bg-red-50 p-2 rounded">
+                    ⚠️ 注意：此版本照片僅供現場預覽確認，不會隨 JSON 匯出。照片原檔請保存於手機相簿中。
+                </p>
+                <div class="grid grid-cols-3 gap-2">
+                    <div class="text-center">
+                        <label for="photo1" class="block w-full aspect-square bg-gray-200 rounded-lg flex items-center justify-center cursor-pointer overflow-hidden border-2 border-dashed border-gray-400 hover:border-blue-500">
+                            <img id="preview1" class="hidden w-full h-full object-cover">
+                            <span id="placeholder1" class="text-gray-500 text-sm">👇 點擊拍照<br>(全景)</span>
+                        </label>
+                        <input type="file" id="photo1" accept="image/*" capture="environment" class="hidden" onchange="previewImage(this, 'preview1', 'placeholder1')">
+                    </div>
+                    <div class="text-center">
+                        <label for="photo2" class="block w-full aspect-square bg-gray-200 rounded-lg flex items-center justify-center cursor-pointer overflow-hidden border-2 border-dashed border-gray-400 hover:border-blue-500">
+                            <img id="preview2" class="hidden w-full h-full object-cover">
+                            <span id="placeholder2" class="text-gray-500 text-sm">👇 點擊拍照<br>(給排水)</span>
+                        </label>
+                        <input type="file" id="photo2" accept="image/*" capture="environment" class="hidden" onchange="previewImage(this, 'preview2', 'placeholder2')">
+                    </div>
+                    <div class="text-center">
+                        <label for="photo3" class="block w-full aspect-square bg-gray-200 rounded-lg flex items-center justify-center cursor-pointer overflow-hidden border-2 border-dashed border-gray-400 hover:border-blue-500">
+                            <img id="preview3" class="hidden w-full h-full object-cover">
+                            <span id="placeholder3" class="text-gray-500 text-sm">👇 點擊拍照<br>(特殊/障礙)</span>
+                        </label>
+                        <input type="file" id="photo3" accept="image/*" capture="environment" class="hidden" onchange="previewImage(this, 'preview3', 'placeholder3')">
+                    </div>
+                </div>
+            </div>
+            <div class="form-section">
+                <h2 class="section-title">📂 專案與客戶資訊</h2>
+                <div class="grid grid-cols-1 gap-4">
+                    <div>
+                        <label class="label-text">專案 ID (建議: YYYYMMDD-01)</label>
+                        <input type="text" id="project_id" class="input-field font-mono" placeholder="例如: 20251224-01">
+                    </div>
+                    <div>
+                        <label class="label-text">客戶姓名</label>
+                        <input type="text" id="customer_name" class="input-field" placeholder="請輸入姓名">
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-section bg-blue-50 border-blue-200">
+                <h2 class="section-title text-blue-800">🛠️ 規劃設計預計尺寸 (Proposed)</h2>
+                <p class="text-sm text-blue-600 mb-4">此區填寫您打算訂製的產品規格。</p>
+                
+                <h3 class="font-bold text-gray-700 mb-2 block">A. 浴室櫃/洗手台 (Vanity)</h3>
+                <div class="grid grid-cols-3 gap-3 mb-4 bg-white p-3 rounded-lg">
+                    <div>
+                        <label class="label-text">預計寬度 W</label>
+                        <input type="number" id="plan_vanity_w" class="input-field" placeholder="cm">
+                    </div>
+                    <div>
+                        <label class="label-text">預計深度 D</label>
+                        <input type="number" id="plan_vanity_d" class="input-field" placeholder="cm">
+                    </div>
+                    <div>
+                        <label class="label-text">預計高度 H</label>
+                        <input type="number" id="plan_vanity_h" class="input-field" placeholder="cm">
+                        <span class="sub-label">含盆總高</span>
+                    </div>
+                </div>
+
+                 <h3 class="font-bold text-gray-700 mb-2 block">B. 鏡櫃/鏡子 (Mirror)</h3>
+                 <div class="grid grid-cols-3 gap-3 mb-4 bg-white p-3 rounded-lg">
+                     <div>
+                         <label class="label-text">預計寬度 W</label>
+                         <input type="number" id="plan_mirror_w" class="input-field" placeholder="cm">
+                     </div>
+                     <div>
+                         <label class="label-text">預計高度 H</label>
+                         <input type="number" id="plan_mirror_h" class="input-field" placeholder="cm">
+                     </div>
+                     <div>
+                         <label class="label-text">預計深度 D</label>
+                         <input type="number" id="plan_mirror_d" class="input-field" placeholder="cm">
+                         <span class="sub-label">若為鏡片填0</span>
+                     </div>
+                 </div>
+
+                <h3 class="font-bold text-gray-700 mb-2 block">C. 獨立檯面 (Countertop)</h3>
+                <div class="grid grid-cols-2 gap-3 mb-4 bg-white p-3 rounded-lg">
+                    <div>
+                        <label class="label-text">檯面寬度 W</label>
+                        <input type="number" id="plan_counter_w" class="input-field" placeholder="cm">
+                    </div>
+                    <div>
+                        <label class="label-text">檯面深度 D</label>
+                        <input type="number" id="plan_counter_d" class="input-field" placeholder="cm">
+                    </div>
+                </div>
+            </div>
+            <div class="form-section">
+                <h2 class="section-title">📏 空間現況基礎 (cm)</h2>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="label-text">總長 (牆到牆)</label>
+                        <input type="number" id="total_length" class="input-field">
+                    </div>
+                    <div>
+                        <label class="label-text">總寬 (牆到牆)</label>
+                        <input type="number" id="total_width" class="input-field">
+                    </div>
+                    <div>
+                        <label class="label-text">總高 (地到天)</label>
+                        <input type="number" id="total_height" class="input-field">
+                    </div>
+                    <div>
+                        <label class="label-text">門寬 (含門框)</label>
+                        <input type="number" id="door_width" class="input-field">
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h2 class="section-title">🚽 馬桶區域現況</h2>
+                <div class="grid grid-cols-1 gap-4">
+                    <div>
+                        <label class="label-text font-bold text-red-600 text-lg">⭐ 馬桶管距 (牆面至管心)</label>
+                        <input type="number" id="toilet_pit" class="input-field font-bold text-lg" placeholder="常用 30 或 40">
+                        <span class="sub-label">務必確認是否已含磁磚厚度</span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="label-text">左側餘裕 (管心至牆)</label>
+                            <input type="number" id="toilet_left" class="input-field">
+                        </div>
+                        <div>
+                            <label class="label-text">右側餘裕 (管心至牆)</label>
+                            <input type="number" id="toilet_right" class="input-field">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h2 class="section-title">🚰 面盆與水電現況點位</h2>
+                <div class="grid grid-cols-1 gap-4">
+                    <div>
+                        <label class="label-text">面盆區可用總寬</label>
+                        <input type="number" id="vanity_width" class="input-field" placeholder="左右障礙物之間">
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="label-text">給水孔離地高</label>
+                            <input type="number" id="water_height" class="input-field">
+                        </div>
+                        <div>
+                            <label class="label-text">冷熱水孔間距</label>
+                            <input type="number" id="water_gap" class="input-field">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="label-text">排水方式</label>
+                        <select id="drainage_type" class="input-field">
+                            <option value="wall">牆排 (P-Trap) - 排水在牆上</option>
+                            <option value="floor">地排 (S-Trap) - 排水在地上</option>
+                        </select>
+                    </div>
+                     <div class="grid grid-cols-2 gap-4 bg-gray-50 p-3 rounded">
+                        <div>
+                            <label class="label-text">排水孔中心離地高</label>
+                            <input type="number" id="drain_height" class="input-field" placeholder="牆排必填">
+                        </div>
+                         <div>
+                            <label class="label-text">排水孔離側牆距</label>
+                            <input type="number" id="drain_side_dist" class="input-field" placeholder="定位用">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h2 class="section-title">📝 現場備註</h2>
+                <textarea id="notes" rows="4" class="input-field" placeholder="特殊梁柱、磁磚狀況、客戶特殊要求..."></textarea>
+            </div>
+
+            <div class="flex flex-col gap-3 mb-20 mt-8">
+                <button type="button" onclick="saveData()" class="w-full bg-blue-600 text-white font-bold py-4 rounded-xl shadow-lg hover:bg-blue-700 text-lg flex items-center justify-center">
+                    <span>💾 暫存資料 (手機裡)</span>
+                </button>
+                <button type="button" onclick="exportJSON()" class="w-full bg-green-600 text-white font-bold py-4 rounded-xl shadow-lg hover:bg-green-700 text-lg flex items-center justify-center">
+                    <span>📤 匯出 JSON 訂單檔</span>
+                </button>
+                <button type="button" onclick="clearData()" class="w-full bg-gray-200 text-gray-600 font-semibold py-3 rounded-xl hover:bg-gray-300 flex items-center justify-center">
+                    <span>🧹 清空目前表單</span>
+                </button>
+            </div>
+        </form>
+    </main>
+
+    <script>
+        // 圖片預覽功能
+        function previewImage(input, previewId, placeholderId) {
+            const preview = document.getElementById(previewId);
+            const placeholder = document.getElementById(placeholderId);
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    preview.src = e.target.result;
+                    preview.classList.remove('hidden');
+                    placeholder.classList.add('hidden');
+                    input.parentElement.querySelector('label').classList.remove('border-dashed');
+                    input.parentElement.querySelector('label').classList.add('border-solid', 'border-blue-500');
+                }
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        // 儲存資料 (僅儲存文字欄位)
+        function saveData() {
+            const formData = {};
+            // 只選取文字類的輸入項，排除檔案上傳
+            const inputs = document.querySelectorAll('input[type="text"], input[type="number"], select, textarea');
+            inputs.forEach(input => {
+                formData[input.id] = input.value;
+            });
+            formData['_saved_at'] = new Date().toLocaleString();
+            localStorage.setItem('current_survey_v2', JSON.stringify(formData));
+            alert('✅ 文字資料已暫存！\n(提醒您：照片並未儲存，請確認手機相簿已有備份)');
+        }
+
+        // 載入資料
+        window.onload = function() {
+            const savedData = localStorage.getItem('current_survey_v2');
+            if (savedData) {
+                const data = JSON.parse(savedData);
+                for (const key in data) {
+                    if (document.getElementById(key)) {
+                        document.getElementById(key).value = data[key];
+                    }
+                }
+                console.log('已載入上次暫存資料');
+            }
+        };
+
+        // 匯出檔案
+        function exportJSON() {
+            const savedData = localStorage.getItem('current_survey_v2');
+            if (!savedData) {
+                alert('⚠️ 沒有可匯出的資料，請先填寫並暫存。');
+                return;
+            }
+            const dataObj = JSON.parse(savedData);
+            const projectId = dataObj['project_id'] || 'unknown';
+            const customerName = dataObj['customer_name'] || 'client';
+            
+            const dataUri = 'data:application/json;charset=utf-8,'+ encodeURIComponent(savedData);
+            // 檔名範例: 丈量單_20251224-01_李先生.json
+            const exportFileDefaultName = `丈量單_${projectId}_${customerName}.json`;
+            
+            const linkElement = document.createElement('a');
+            linkElement.setAttribute('href', dataUri);
+            linkElement.setAttribute('download', exportFileDefaultName);
+            linkElement.click();
+        }
+
+        function clearData() {
+            if(confirm('🧨 確定要清空所有資料嗎？未匯出的資料將會消失。')) {
+                localStorage.removeItem('current_survey_v2');
+                location.reload();
+            }
+        }
+    </script>
+</body>
+</html>
